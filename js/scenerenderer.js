@@ -38,6 +38,7 @@ class SceneRenderer {
       }
       for (const obj of screen.objects || []) {
         if (obj.src) srcs.push(obj.src);
+        for (const st of obj.srcStates || []) if (st.src) srcs.push(st.src);
         if (obj.visual?.src) srcs.push(obj.visual.src);
         for (const frame of obj.glow?.frames || []) srcs.push(frame);
       }
@@ -194,8 +195,10 @@ class SceneRenderer {
         (obj.clickable && !this._checkCondition(obj.clickable, inventory, usedHotspots, consumedItems));
 
       // Bild zeichnen (nur wenn src vorhanden)
-      if (obj.src) {
-        const img = this.images[obj.src];
+      const objSrc = this._resolveSrc(obj, inventory, usedHotspots, consumedItems);
+      if (objSrc) {
+        // Fehlt das Zustandsbild, lieber das Standardbild zeigen als nichts
+        const img = this.images[objSrc] || this.images[obj.src];
         if (img) {
           this.ctx.save();
           this.ctx.globalAlpha = obj.alpha ?? 1;
@@ -390,6 +393,15 @@ class SceneRenderer {
 
   _easeInOut(t) {
     return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+  }
+
+  // Bild eines Objekts je nach Zustand: erster passender Eintrag aus
+  // "srcStates": [{ "condition": {...}, "src": "..." }] gewinnt, sonst obj.src
+  _resolveSrc(obj, inventory, usedHotspots, consumedItems) {
+    for (const st of obj.srcStates || []) {
+      if (st.src && this._checkCondition(st.condition, inventory, usedHotspots, consumedItems)) return st.src;
+    }
+    return obj.src;
   }
 
   // Bedingung prüfen (gleiche Logik wie HotspotSystem)

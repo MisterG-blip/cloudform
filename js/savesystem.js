@@ -93,7 +93,8 @@ class SaveSystem {
     game.diary.fromJSON(data.diary);
 
     // Verbaute Pumpen-Teile wiederherstellen
-    game.installedParts = new Set(data.installedParts || []);
+    game.installedParts = new Set();
+    for (const id of data.installedParts || []) game._markInstalled(id);   // setzt auch den Marker
 
     // Welt-Dunkelheit wiederherstellen (sofort, ohne Einblenden)
     game.worldDarkness  = data.worldDarkness || 0;

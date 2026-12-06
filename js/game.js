@@ -555,7 +555,7 @@ class Game {
     if (result.consume) {
       this.inventory.remove(item.id);
       this.consumedItems.add(item.id);
-      this.installedParts.add(item.id);
+      this._markInstalled(item.id);
       this.logbook.logCustom('🔧', result.logText || `${item.label} verbaut.`);
     }
 
@@ -596,7 +596,7 @@ class Game {
         this._applyWorldDarkness(r);
         // Akt 2: Bauteil fehlt → Schlechtes ist passiert, Spiel kann neu gestartet werden
         if (r?.failed) {
-          this.dialog.show(cfg.onFailDialog || 'Irgendetwas fehlt noch an der Pumpe.\nIIch muss noch etwas anbauen.');
+          this.dialog.show(cfg.onFailDialog || 'Irgendetwas fehlt noch an der Pumpe.\nIch sollte es noch einmal versuchen.');
           return;
         }
         if (cfg.onSolveDialog) this.dialog.show(cfg.onSolveDialog);
@@ -616,6 +616,14 @@ class Game {
   // in die Puzzle-Konfiguration übernehmen. "installed"/"hasBrille" in der
   // Konfiguration überschreiben das (nützlich zum Debuggen).
   // -------------------------------------------------------------------------
+  // Teil an der Pumpe verbaut. Zusätzlich als Marker in usedHotspots, damit
+  // JSON-Bedingungen ihn abfragen können: { "hotspotUsed": "__installed_<item-id>" }
+  _markInstalled(id) {
+    this.installedParts.add(id);
+    const key = `__installed_${id}`;
+    if (!this.usedHotspots.has(key)) this.usedHotspots.set(key, new Set(['installed']));
+  }
+
   // Ergebnis eines Cloud-Shoot-Versuchs → Welt dauerhaft dunkler (nie heller)
   _applyWorldDarkness(r) {
     if (typeof r?.worldDarkness !== 'number') return;

@@ -35,6 +35,27 @@ const CUTSCENES = {
     },
   ],
 
+  // Nach CloudShoot in Akt 2 (alle Teile verbaut) → Übergang zu Akt 3
+  // Platzhalter-Texte und -Bilder, bitte anpassen
+  roof_to_act3: [
+    {
+      image:    'assets/scenes/roof/act2/bg.png',
+      text:     'Der Kolben ist gefüllt. Alles, woran ich mich festgeklammert habe, ist jetzt greifbar.',
+      panFrom:  300, panTo:   0,
+      panFromY: 0,   panToY:  0,
+      zoom:     0.5,
+      duration: 5000,
+    },
+    {
+      image:    'assets/scenes/roof/act2/bg.png',
+      text:     'Aber draußen ist es dunkel geworden. Dunkler, als es sein sollte.',
+      panFrom:  0,   panTo:   300,
+      panFromY: 0,   panToY:  0,
+      zoom:     0.5,
+      duration: 5000,
+    },
+  ],
+
 };
 
 // ============================================================================

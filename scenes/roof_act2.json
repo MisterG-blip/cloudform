@@ -54,6 +54,18 @@
       {
         "id": "vakuumpumpe_placed",
         "src": "assets/item/vakuumpumpe_placed1.png",
+        "srcStates": [
+          {
+            "condition": {
+              "allConditions": [
+                { "hotspotUsed": "__installed_windfluestertute" },
+                { "hotspotUsed": "__installed_miasma_glas" },
+                { "hotspotUsed": "__installed_thermodynamisches_pendel" }
+              ]
+            },
+          "src": "assets/item/vakuumpumpe_placed2.png"
+          }
+        ],
         "x": 584, "y": 221, "w": 150, "h": 150,
         "label": "Vakuumpumpe",
         "glow": null,
@@ -63,7 +75,7 @@
           "use":  "Ohne Energie geht hier nichts. Wind Energie haben wir nicht.",
           "useWith": {
             "windfluestertute": {
-              "dialog": "Die Windflüstertüte sitzt. Sie schiebt schlechte Wolken zur Seite.",
+              "dialog": "Die Windflüstertüte sitzt. Sie verjagt die schlechten Wolken zur Seite.",
               "consume": true
             },
             "miasma_glas": {

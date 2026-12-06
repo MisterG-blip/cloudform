@@ -101,8 +101,8 @@
   },
   "windfluestertute": {
     "emoji": "📯", "label": "Windflüstertüte",
-    "description": "Ein Blechtrichter. Schiebt schlechte Wolken zur Seite.",
-    "src": "assets/item/windfluestertute.png",
+    "description": "Ein Blechtrichter. Flüstert Sachen Ängste ein.",
+    "src": "assets/item/windfluestertuete.png",
     "machinePart": true,
     "act": 2
   },
@@ -116,7 +116,7 @@
   "thermodynamisches_pendel": {
     "emoji": "⏳", "label": "Thermodynamisches Pendel",
     "description": "Soll Blitze abhalten. Wird durch Blitz zerstört.",
-    "src": "assets/item/thermodynamisches_pendel.png",
+    "src": "assets/item/thermo_pendel.png",
     "machinePart": true,
     "act": 2
   },

@@ -329,7 +329,8 @@ function drawDarknessVignette(ctx, darkness) {
 const CLOUD_FAIL_DEFAULTS = {
   thermodynamisches_pendel: 'Ein Blitz schlägt in die Pumpe ein!\nOhne Pendel gibt es keinen Schutz.',
   windfluestertute:         'Schlechte Wolken drängen in den Kolben.\nEr läuft schwarz an. Die Tüte fehlt.',
-  miasma_glas:              'Schlechte Luft quillt aus der Pumpe.\nMir wird schwindelig. Das Glas fehlt.'
+  miasma_glas:              'Schlechte Luft quillt aus der Pumpe.\nMir wird schwindelig. Das Glas fehlt.',
+  prismabrille:             'Ich kann die schlechten Wolken nicht erkennen.\nSie verschwimmen zu grauem Brei. Die Brille fehlt.'
 };
 
 PuzzleSystem.prototype._initCloudShoot = function() {
@@ -358,6 +359,7 @@ PuzzleSystem.prototype._initCloudShoot = function() {
   s.act2          = s.variant === 'act2';
   s.installed     = new Set(this.config.installed || []);   // verbaute Teile
   s.hasBrille     = !!this.config.hasBrille;                // Prismabrille im Inventar
+  if (s.hasBrille) s.installed.add('prismabrille');         // zählt als Pflicht-Voraussetzung
   s.badChance     = s.act2 ? (this.config.badCloudChance ?? 0.35) : 0;
   // Start mit der Dunkelheit der Welt: jeder frühere Versuch wirkt nach
   s.darkness      = this.config.startDarkness ?? 0;         // 0 → 0.9 (Vignette)
@@ -396,7 +398,7 @@ PuzzleSystem.prototype._finishCloudShoot = function() {
   const s = this._state;
   if (!s.act2) return;
   const required = this.config.requiredParts
-    || ['thermodynamisches_pendel', 'windfluestertute', 'miasma_glas'];
+    || ['thermodynamisches_pendel', 'windfluestertute', 'miasma_glas', 'prismabrille'];
   const missing = required.filter(id => !s.installed.has(id));
   s.result = { failed: missing.length > 0, missing };
   if (missing.length > 0) {

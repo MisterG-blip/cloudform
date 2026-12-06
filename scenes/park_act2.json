@@ -74,6 +74,24 @@
         }
       },
       {
+        "id": "tüte",
+        "src": "assets/item/windfluestertuete.png",
+        "x": 650,
+        "y": 415,
+        "w": 200,
+        "h": 200,
+        "label": "Windflüstertüte",
+        "glow": {            
+          "fps": 2                       
+        },
+        "condition": {"itemNotConsumed": "windfluestertute"},
+        "actions": {
+          "look": "Das ist eine Flüstertüte!",
+          "take": "windfluestertute",
+          "use": "Hä? Wie jetzt?"
+        }
+      },
+      {
         "id": "bank",
         "x": 375,
         "y": 330,
