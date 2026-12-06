@@ -6,7 +6,7 @@ const CANVAS_WIDTH  = 800;
 const CANVAS_HEIGHT = 600;
 
 // Debug-Modus: true = Walkarea, Hotspots, Koordinaten einzeichnen
-const DEBUG = true;
+const DEBUG = false;
 
 // Debug: Puzzle direkt beim Start laden (null = aus)
 const DEBUG_START_PUZZLE = null //'cloud_shoot_2';
