@@ -51,8 +51,8 @@
           "condition": { "itemNotConsumed": "windessenz"
           },
           "actions": {
-            "look": "Eine alte Gaslaterne. Warmes Licht flackert durch das Glas. Ein warmer Windhauch streicht hindurch.",
-            "take": "windessenz",
+            "look": "Jetzt wo es dunkler geworden ist. Gut, dass sie hier ist.",
+            "take": "Sie ist immernoch zu groß um sie einzustecken.",
             "use": "Die Laterne leuchtet schon. Anders kann man die nicht benutzen.."
           }
         },
@@ -114,9 +114,21 @@
           "glow": null,
           "condition": null,
           "actions": {
-            "look": "Ein alter brauner Briefkasten. Leer.",
-            "take": null,
-            "use": "Ich habe nichts zu verschicken. Noch nicht."
+            "look": "Ein alter brauner Briefkasten. Nicht leer, da liegt doch etwas drin.",
+            "take": "Immernoch zu schwer",
+            "use": "Ich habe etwas zu verschicken. Jetzt schon!",
+            "useWith": {
+              "phlogiston_zange": {
+                "dialog": "Du ziehst etwas aus dem Briefkasten.",
+                "dialogRepeat": "Da ist nichts mehr drin.",
+                "giveItem": "thermodynamisches_pendel"
+              },
+              "brief": {
+                "dialog": "Auftrag erledigt. Man muss auch Verantwortung für seine Umgebung wahrnehmen.",
+                "consumeItem": "brief",
+                "logText": "Brief eingeworfen."
+              }
+            }
           }
         },
         {
@@ -169,23 +181,7 @@
               "goToScene": "park_act2", "arriveAt": { "x": 770, "y": 350 }
             }
           }
-        },
-        {
-          "id": "kosmisches_ei",
-          "src": "assets/item/kosmisches_ei.png",
-          "x": 280,
-          "y": 450,
-          "w": 60,
-          "h": 60,
-          "label": "Kosmisches Ei",
-          "glow": null,
-          "condition": { "itemNotConsumed": "kosmisches_ei" },
-          "actions": {
-            "look": "Ein Ei, innen ist ein kleiner leuchtender Punkt. Das Ding ist schwerer aus es aussieht.\nAls wenn es alles enthält.",
-            "take": "kosmisches_ei",
-            "use": "Es entsteht etwas... und dann ist es auch schon wieder weg."
-          }
-        }
+        }        
       ]
     }
   ]

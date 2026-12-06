@@ -18,6 +18,8 @@ class SaveSystem {
         consumedItems: [...game.consumedItems],
         logbook:       game.logbook.toJSON(),
         diary:         game.diary.toJSON(),
+        worldDarkness: game.worldDarkness || 0,
+        installedParts: [...(game.installedParts || [])],
         timestamp:     Date.now()
       };
       localStorage.setItem(SAVE_KEY, JSON.stringify(data));
@@ -89,6 +91,17 @@ class SaveSystem {
 
     // Tagebuch wiederherstellen
     game.diary.fromJSON(data.diary);
+
+    // Verbaute Pumpen-Teile wiederherstellen
+    game.installedParts = new Set(data.installedParts || []);
+
+    // Welt-Dunkelheit wiederherstellen (sofort, ohne Einblenden)
+    game.worldDarkness  = data.worldDarkness || 0;
+    game._shownDarkness = game.worldDarkness;
+
+    // loadScene() hat oben schon einen leeren Zwischenstand gespeichert →
+    // jetzt den vollständig wiederhergestellten Stand speichern
+    this.save(game);
 
     return true;
   }

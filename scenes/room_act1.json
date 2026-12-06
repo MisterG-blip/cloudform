@@ -140,9 +140,7 @@
           "h": 90,
           "label": "Kissen",
           "glow": null,
-          "condition": {
-            "itemNotInInventory": "kissen"
-          },
+          "condition": { "itemNotConsumed": "kissen" },
           "clickable": {"hotspotUsedWith": { "id": "bett", "action": "take" }
           },
           "walkTo": { "x": 430, "y": 511 },

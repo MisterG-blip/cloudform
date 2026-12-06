@@ -48,6 +48,26 @@
         }
       },
       {
+          "id": "brille",
+          "src": "assets/item/prismabrille.png",
+          "x": 520,
+          "y": 340,
+          "w": 50,
+          "h": 50,
+          "label": "Prismabrille",
+          "glow": {
+            "frames": [ "assets/item/rucksack.png" ],
+            "fps": 2                       
+          },
+          "condition": { "itemNotConsumed": "prismabrille" },
+          "walkTo": { "x": 478, "y": 474 },
+          "actions": {
+            "look": "Seltsame Brille sieht komisch aus. Was man wohl sieht, wenn man sie aufsetzt.",
+            "take": "prismabrille",
+            "use": "Oh ha, diese Farben!"
+          }
+        },
+      {
         "id": "door",
         "src": null,
         "x": 50,
@@ -60,7 +80,7 @@
         "actions": {
           "look": "Zurück zur Straße.",
           "take": null,
-          "use": { "goToScene": "side_alley_act2" }
+          "use": { "goToScene": "side_alley_act2", "arriveAt": { "x": 240, "y": 451 } }
         }
       }        
     ]  

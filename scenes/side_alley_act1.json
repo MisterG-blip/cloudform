@@ -140,6 +140,78 @@
           }
         },
         {
+          "id": "miasmaglas",
+          "src": "assets/item/miasma_glas.png",
+          "x": 416,
+          "y": 315,
+          "w": 20,
+          "h": 20,
+          "label": "Glas",
+          "glow": {            
+            "fps": 2                       
+          },
+          "condition": null,
+          "actions": {
+            "look": "Mehrer Gläser, warum stehen die hier?",
+            "take": "Was soll ich damit?",
+            "use": "So geht das nicht."
+          }
+        },
+        {
+          "id": "miasmaglas1",
+          "src": "assets/item/miasma_glas.png",
+          "x": 420,
+          "y": 305,
+          "w": 20,
+          "h": 20,
+          "label": "Glas",
+          "glow": {            
+            "fps": 2                       
+          },
+          "condition": null,
+          "actions": {
+            "look": "Mehrer Gläser, warum stehen die hier?",
+            "take": "Was soll ich damit?",
+            "use": "So geht das nicht."
+          }
+        },
+        {
+          "id": "miasmaglas2",
+          "src": "assets/item/miasma_glas.png",
+          "x": 410,
+          "y": 310,
+          "w": 20,
+          "h": 20,
+          "label": "Glas",
+          "glow": {            
+            "fps": 2                       
+          },
+          "condition": null,
+          "actions": {
+            "look": "Mehrer Gläser, warum stehen die hier?",
+            "take": "Was soll ich damit?",
+            "use": "So geht das nicht."
+          }
+        },
+        {
+          "id": "miasmaglas3",
+          "src": "assets/item/miasma_glas.png",
+          "x": 350,
+          "y": 310,
+          "w": 20,
+          "h": 20,
+          "label": "Glas",
+          "glow": {            
+            "fps": 2                       
+          },
+          "condition": null,
+          "actions": {
+            "look": "Mehrer Gläser, warum stehen die hier?",
+            "take": "Was soll ich damit?",
+            "use": "So geht das nicht."
+          }
+        },
+        {
           "id": "tor zur straße",          
           "x": 350,
           "y": 500,

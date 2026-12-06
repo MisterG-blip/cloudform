@@ -53,7 +53,7 @@
           },
           "actions": {
             "look": "Eine alte Gaslaterne. Warmes Licht flackert durch das Glas. Ein warmer Windhauch streicht hindurch.",
-            "take": "windessenz",
+            "take": "Sie ist bisschen groß. Wie soll ich sie einstecken?",
             "use": "Die Laterne leuchtet schon. Anders kann man die nicht benutzen.."
           }
         },
@@ -129,8 +129,8 @@
           },
           "condition": null,
           "actions": {
-            "look": "Ein alter brauner Briefkasten. Leer.",
-            "take": null,
+            "look": "Ein alter brauner Briefkasten. Leer, oder?",
+            "take": "Zu schwer.",
             "use": "Ich habe nichts zu verschicken. Noch nicht."
           }
         },

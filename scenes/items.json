@@ -1,25 +1,4 @@
 {
-  "windessenz": {
-    "emoji": "💨", "label": "Windessenz",
-    "description": "Ein Hauch warmen Winds, eingefangen in der Luft.",
-    "src": "assets/item/windessenz.png"
-  },
-  "feder": {
-    "emoji": "🪶", "label": "Feder",
-    "description": "Eine silbrige Feder. Federleicht.",
-    "src": "assets/item/feder.png",
-    "combinesWith": { "windessenz": "windfaenger" }
-  },
-  "windfaenger": {
-    "emoji": "🌀", "label": "Windfänger",
-    "description": "Feder und Windessenz vereint. Summt leise.",
-    "src": "assets/item/windfaenger.png"
-  },
-  "schluessel": {
-    "emoji": "🗝️", "label": "Schlüssel",
-    "description": "Ein alter Messingschlüssel.",
-    "src": "assets/item/schluessel.png"
-  },
   "tagebuch": {
     "label": "Tagebuch",
     "description": "Mein Tagebuch. Es weiß viel über mich. Aber ich weiß genauso viel über es.\n\nEs kann mich nicht erpressen.",
@@ -43,7 +22,6 @@
     "description": "Ein Kissen. Wer wohl eins braucht?",
     "src": "assets/item/kissen.png"
   },
-
   "barometer_sehnsucht": {
     "emoji": "🧭", "label": "Barometer der Sehnsucht",
     "description": "Es zeigt an, was man sich am meisten wünscht.",
@@ -104,7 +82,7 @@
     "description": "Kein echtes Leben… nur eine Idee davon.",
     "src": "assets/item/homunculus_phiole.png",
     "easterEgg": { "effect": "homunkulus", "src": null },
-    "act": 1
+    "act": 2
   },
   "sulphorium_kristall": {
     "emoji": "💎", "label": "Sulphorium-Kristall",
@@ -128,13 +106,6 @@
     "machinePart": true,
     "act": 2
   },
-  "traumdestillator": {
-    "emoji": "🌀", "label": "Traumdestillator",
-    "description": "Drückt Wolken aus. Setzt Albtraum-Essenz frei.",
-    "src": "assets/item/traumdestillator.png",
-    "machinePart": true,
-    "act": 2
-  },
   "miasma_glas": {
     "emoji": "🫧", "label": "Miasma-Glas",
     "description": "Sammelt schlechte Luft. Macht alles nur schlimmer.",
@@ -148,5 +119,13 @@
     "src": "assets/item/thermodynamisches_pendel.png",
     "machinePart": true,
     "act": 2
+  },
+  "brief": {
+    "emoji": "✉️", "label": "Brief",
+    "description": "Ein versiegelter Brief. Adressiert an jemanden, der nach Wolken suchte.",
+    "src": "assets/item/brief.png",
+    "machinePart": false,
+    "act": 2
   }
+
 }

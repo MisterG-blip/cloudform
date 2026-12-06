@@ -18,6 +18,12 @@ class DragSystem {
     this.x = 0;   // aktuelle Maus/Touch-Position
     this.y = 0;
 
+    // Erkennung "echter" Drag vs. einfacher Klick/Tap
+    this._startX       = 0;
+    this._startY       = 0;
+    this._moved        = false;
+    this._suppressClick = false;   // true direkt nach einem echten Drag-Ende
+
     this._setupEvents();
   }
 
@@ -26,7 +32,11 @@ class DragSystem {
   // -------------------------------------------------------------------------
   _setupEvents() {
     // Maus
-    this.canvas.addEventListener('mousedown',  e => this._onStart(e.clientX, e.clientY));
+    // Nur linke Maustaste startet einen Drag (rechte/mittlere Taste ignorieren)
+    this.canvas.addEventListener('mousedown',  e => {
+      if (e.button !== 0) return;
+      this._onStart(e.clientX, e.clientY);
+    });
     this.canvas.addEventListener('mousemove',  e => this._onMove(e.clientX, e.clientY));
     this.canvas.addEventListener('mouseup',    e => this._onEnd(e.clientX, e.clientY));
 
@@ -70,6 +80,9 @@ class DragSystem {
       this.sourceIndex = slotIndex;
       this.x = x;
       this.y = y;
+      this._startX = x;
+      this._startY = y;
+      this._moved  = false;
     }
   }
 
@@ -81,6 +94,7 @@ class DragSystem {
     const { x, y } = this._toCanvas(clientX, clientY);
     this.x = x;
     this.y = y;
+    if (Math.hypot(x - this._startX, y - this._startY) > 6) this._moved = true;
   }
 
   // -------------------------------------------------------------------------
@@ -90,6 +104,15 @@ class DragSystem {
     if (!this.isDragging) return;
     const { x, y } = this._toCanvas(clientX, clientY);
     this._processDrop(x, y);
+
+    // Nach einem echten Drag feuert der Browser (Maus: 'click', Touch: eigener
+    // touchend-Handler im Game) noch einen Klick an der Drop-Position. Der würde
+    // den Drop (z.B. Kissen → NPC) sofort überschreiben. Deshalb unterdrücken.
+    if (this._moved) {
+      this._suppressClick = true;
+      setTimeout(() => { this._suppressClick = false; }, 50);
+    }
+
     this.isDragging  = false;
     this.item        = null;
     this.sourceType  = null;
@@ -116,6 +139,16 @@ class DragSystem {
     }
 
     // Sonst: zurück in den Ursprungs-Slot (nichts tun)
+  }
+
+  // -------------------------------------------------------------------------
+  // Wird vom Game aufgerufen: true = dieser Klick/Tap gehört noch zum Drag
+  // und muss ignoriert werden.
+  // -------------------------------------------------------------------------
+  consumeClick() {
+    if (!this._suppressClick) return false;
+    this._suppressClick = false;
+    return true;
   }
 
   // -------------------------------------------------------------------------

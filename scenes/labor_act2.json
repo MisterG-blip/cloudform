@@ -1,140 +1,317 @@
 {
   "id": "labor_act2",
-  "screens": [{
-    "id": "screen_1",
-    "layers": [
-      { "src": "assets/scenes/labor/act2/bg.png", "placeholder": "#7ab648" }
-    ],
-    "walkarea": {
+  "screens": [
+    {
+      "id": "screen_1",
+      "layers": [
+        {
+          "src": "assets/scenes/labor/act2/bg.png",
+          "placeholder": "#7ab648"
+        }
+      ],
+      "walkarea": {
         "points": [
-          { "x": 90,  "y": 600 },
+          { "x":  90, "y": 600 },
           { "x": 225, "y": 600 },
           { "x": 295, "y": 485 },
-
           { "x": 509, "y": 485 },
           { "x": 550, "y": 600 },
-          { "x": 800, "y": 600 },  
-
-          { "x": 592, "y": 437 }, 
+          { "x": 800, "y": 600 },
+          { "x": 592, "y": 437 },
           { "x": 140, "y": 437 },
-          { "x": 150, "y": 513 } 
+          { "x": 150, "y": 513 }
         ]
       },
       "depthscale": {
         "yNear": 580,
         "yFar": 395,
         "scaleNear": 1.5,
-        "scaleFar":  0.9
+        "scaleFar": 0.9
       },
       "characterScale": 2.0,
       "playerStart": {
-        "x": 599,
-        "y": 479
+        "x": 160,
+        "y": 450
       },
-    "objects": [
-      {
-        "id": "ausgang",
-        "x": 80,
-        "y": 140,
-        "w": 60,
-        "h": 270,
-        "label": "Ausgang",
-        "glow": null,
-        "condition": null,
-        "actions": {
-          "look": "Hier geht es zurück",
-          "take": null,
-          "use": {
-              "goToScene": "entryway_act2",
-              "arriveAt": { "x": 386, "y": 390 }
-            }
-        }
-      },
-      {
-        "id": "homunkulus_phiole",
-        "src": "assets/item/homunculus_phiole.png",
-        "x": 380,
-        "y": 265,
-        "w": 75,
-        "h": 75,
-        "label": "Homunkulus",
-        "glow": null,
-        "condition": {"itemNotConsumed": "homunkulus_phiole"},
-        "actions": {
-          "look": "Was ist das... sieht eklig aus.",
-          "take": "homunkulus_phiole",
-          "use": ""
-        }
-      }   
-    ],
-  "npcs": {
-    "amira": {
-      "name": "Amira",
-      "entry": [
-       { "condition": { "itemInInventory": "wolkenharpune" }, "node": "hat_schon_getauscht" },
-       { "condition": { "itemInInventory": "kissen" }, "node": "hat_kissen" },
-       { "node": "start" }
-      ],
-      "giveEntries": {
-       "kissen": "tausch",
-       "*": "falsch_item"
-      },
-      "dialog": {
-         "start": {
-            "text": "Psst... nicht so laut. Die Kaninchen mögen keine Fremden.",
-          "choices": [
-             { "text": "Wer bist du?", "next": "vorstellung" },
-             { "text": "Warum lebst du hier unten?", "next": "story" },
-             { "text": "Okay... ich geh wieder.", "next": null }
-           ]
+      "objects": [
+        {
+          "id": "scientist_obj",
+          "type": "npc",
+          "x": 530,
+          "y": 450,
+          "walkTo": {
+            "x": 430,
+            "y": 445
           },
-        "vorstellung": {
-         "text": "Ich bin Amira. Früher... naja, ich hatte größere Pläne.",
-         "next": "story"
+          "visual": {
+            "src": "assets/npc/scientist_sprite.png",
+            "scale": 0.23,
+            "frameW": 1024,
+            "frameH": 1024,
+            "states": {
+              "idle": {
+                "row": 0,
+                "startFrame": 0,
+                "frames": 1,
+                "fps": 1
+              },
+              "blink": {
+                "row": 0,
+                "startFrame": 1,
+                "frames": 1,
+                "fps": 1
+              },
+              "smile": {
+                "row": 0,
+                "startFrame": 2,
+                "frames": 1,
+                "fps": 1
+              },
+              "look_right": {
+                "row": 0,
+                "startFrame": 3,
+                "frames": 1,
+                "fps": 1
+              }
+            },
+            "anchor": "bottom",
+            "pivotX": 0.5,
+            "pivotY": 1.0,
+            "offsetX": 0,
+            "offsetY": 10,
+            "behavior": {
+              "idleState": "idle",
+              "tickMs": 1500,
+              "reactions": [
+                {
+                  "state": "idle",
+                  "weight": 70
+                },
+                {
+                  "state": "blink",
+                  "weight": 15,
+                  "durationMs": 200
+                },
+                {
+                  "state": "look_right",
+                  "weight": 15,
+                  "durationMs": 1000
+                }
+              ]
+            }
+          },
+          "hotspot": {
+            "w": 70,
+            "h": 210
+          },
+          "label": "Dr. Schnurz"
         },
-        "story": {
-          "text": "Ich wollte eine Wolke fangen. Einfach so, aus dem Himmel reißen.\nIch hatte sogar eine Harpune gebaut.\n\nHat nicht funktioniert.\nAlle haben gelacht.\n\nAlso bin ich hier runter. Die Kaninchen stellen keine Fragen.",
-          "choices": [
-           { "text": "Du lebst jetzt echt bei Kaninchen?", "next": "kaninchen" },
-           { "text": "Und die Harpune?", "next": "harpune" },
-            { "text": "Okay… viel Glück noch.", "next": null }
+        {
+          "id": "ausgang",
+          "x": 80,
+          "y": 140,
+          "w": 60,
+          "h": 270,
+          "label": "Ausgang",
+          "glow": null,
+          "condition": null,
+          "actions": {
+            "look": "Hier geht es zurück",
+            "take": null,
+            "use": {
+              "goToScene": "entryway_act2",
+              "arriveAt": {
+                "x": 386,
+                "y": 390
+              }
+            }
+          }
+        },
+        {
+          "id": "homunkulus_phiole",
+          "src": "assets/item/homunculus_phiole.png",
+          "x": 380,
+          "y": 265,
+          "w": 75,
+          "h": 75,
+          "label": "Homunkulus",
+          "glow": null,
+          "condition": {
+            "itemNotConsumed": "homunkulus_phiole"
+          },
+          "actions": {
+            "look": "Was ist das... sieht eklig aus.",
+            "take": "homunkulus_phiole",
+            "use": ""
+          }
+        }
+      ]
+    }
+  ],
+  "npcs": {
+    "scientist": {
+      "name": "Dr. Timothy Schnurz",
+      "portrait": "assets/npc/scientist_portrait.png",
+      "entry": [{
+        "condition": {
+          "allConditions": [
+            { "itemConsumed": "brief" },
+            { "itemNotInInventory": "brief" }
           ]
         },
-        "kaninchen": {
-          "text": "Die sind erstaunlich organisiert.\nAber ihre Höhlen sind hart wie Stein.\n\nIch hab seit Tagen nicht richtig geschlafen...",
-          "next": "wunsch"
+        "node": "start2"
         },
-        "harpune": {
-         "text": "Die funktioniert theoretisch.\nPraktisch… naja.\nIch brauch sie hier unten eh nicht mehr.",
-          "next": "wunsch"
-        },  
-        "wunsch": {
-         "text": "Wenn ich nur ein Kissen hätte...\nDann wäre das hier unten fast gemütlich.",
-         "next": null
+        {
+          "node": "start"
+        }
+      ],
+      "giveEntries": {
+        "*": "falsch_item"
+      },
+      "dialog": {
+        "start": {
+          "text": "Guten Tag! Wie ich sehe, bist du mit den Untersuchungen beschäftigt. Gibt es bereits bemerkenswerte Erkenntnisse?",
+          "choices": [
+            {
+              "text": "Wie sind sie reingekommen?",
+              "next": "schluessel"
+            },
+            {
+              "text": "Die Maschine läuft nicht.",
+              "next": "clouds"
+            },
+            {
+              "text": "Okay... ich geh wieder.",
+              "next": null
+            }
+          ]
         },
-        "tausch": {
-         "text": "Ein Kissen...\nDas ist perfekt.\n\nHier. Nimm die Wolkenharpune.\nVielleicht klappt es ja bei dir besser als bei mir.",
-         "trade": { "give": "kissen", "receive": "wolkenharpune" },
-         "next": "nach_tausch"
+        "start1": {
+          "text": "Guten Tag! Wie ich sehe, bist du mit den Untersuchungen beschäftigt. Gibt es bereits bemerkenswerte Erkenntnisse?",
+          "choices": [
+            {
+              "text": "Die Maschine läuft nicht.",
+              "next": "clouds"
+            },
+            {
+              "text": "Okay... ich geh wieder.",
+              "next": null
+            }
+          ]
+        },               
+        "start2": {
+          "text": "Vielen Dank, dass du dich der Sache angenommen hat. Meine Erkenntnis ist allerdings noch nicht eingetroffen. Ich dachte, sie hätte vorhin angeklopft.",
+          "choices": [
+            {
+              "text": "Die Maschine läuft nicht.",
+              "next": "clouds"
+            },
+            {
+              "text": "Okay... ich geh wieder.",
+              "next": null
+            }
+          ]
+        },    
+        "schluessel": {
+          "text": "Wer hätte es gedacht? Als der Himmel dunkler wurde, gab es einen Windstoß und die Tür öffnete sich. Möglicherweise war sie auch einfach offen.\nIch vermute allerdings, es lag an einer spontanen Quantenfluktuation. Der Wind hat vermutlich nur die natürliche Quantenphysik angestoßen.\nMan darf nicht vergessen: Selbst das absolute Nichts ist nicht wirklich nichts. Materie kann unter bestimmten Bedingungen entstehen und wieder verschwinden. Es kann jederzeit etwas völlig Unerwartetes passieren.",
+          "choices": [
+            {
+              "text": "Haben Sie die Tür nicht versucht zu öffnen?",
+              "next": "schluessel1"
+            }
+          ]
         },
-        "nach_tausch": {
-         "text": "Jetzt ist es hier unten endlich weich.\n\nUnd du? Versuch nicht zu hoch zu zielen.",
-         "next": null
+        "schluessel1": {
+          "text": "Ich wusste doch, dass der Schlüssel im Labor lag. Warum hätte ich die Tür anfassen sollen? Das ergab keinen Sinn. Die Tür war verschlossen.\nDer Wind hat nur die natürliche Quantenphysik angestoßen. Es kann jederzeit etwas völlig Unerwartetes passieren.",
+          "next" : "start1"          
         },
-        "hat_kissen": {
-         "text": "Du hast da ein Kissen...\nWillst du tauschen?",
-         "next": null
+        "clouds": {
+          "text": "Ach, die alte Vakuumpumpe! Was ist mit ihr? Riecht sie ungewöhnlich? Das wäre durchaus interessant. Es könnte sich um eine Verunreinigung handeln.\n\nOder um eine bislang unbekannte Eigenschaft der Wolken. Müssen die guten von den schlechten Wolken getrennt werden?",
+          "choices": [
+            {
+              "text": "Erzählen Sie mir mehr! Das mit dem Riechen ist mir auch schon aufgefallen.",
+              "next": "clouds1"
+            }
+          ]
         },
-        "hat_schon_getauscht": {
-         "text": "Die Harpune hast du ja schon.\n\nPass auf, dass du nicht auch unten landest wie ich.",
-         "next": null
+        "clouds1": {
+          "text": "Das klingt ganz nach meinem alten Forschungsgebiet: der Wolkenkunde! Falls du zufällig über finanzielle Mittel verfügst, wäre ich für eine kleine Forschungsförderung durchaus empfänglich.\nZurück zum Thema: Wolken sind unterschiedlich und manchmal braucht man weitere Hilfsmittel. Allerdings gibt es zwei bemerkenswerte Begleiterscheinungen. Zum einen entsteht beim Einfangen der Wolken gelegentlich ein ungewöhnlicher Geruch. Zum anderen scheinen sich manche Wolken gegen ihre Gefangenschaft zu wehren. Mitunter entladen sie sich dabei auf höchst unfreundliche Weise!",
+          "choices": [
+            {
+              "text": "Die Wolken haben sich verändert. Ich kann es aber nicht sehen.",
+              "next": "brille"
+            },
+            {
+              "text": "Kleine Blitze schlagen in die Maschine ein?",
+              "next": "blitz"
+            },
+            {
+              "text": "Es wird alles immer dunkler!",
+              "next": "vignette"              
+            },
+            {
+              "text": "Es riecht gelegentlich komisch.",
+              "next": "gase"
+            },
+            {
+              "text": "Okay... ich geh wieder.",
+              "next": null
+            }
+          ]
+        },
+        "brille": {
+          "text": "Du kannst die Veränderungen also nicht erkennen? Hm ... Das ist bedauerlich, aber keineswegs ungewöhnlich.\nBeim Eingang zum Labor müsste noch eine meiner Prismabrillen liegen. Damit solltest du wieder etwas erkennen können. Allerdings ist die Farbwahrnehmung invertiert. Ein kleiner Nebeneffekt, an dem ich noch arbeite.",
+          "next": "brief"
+        },
+        "blitz": {
+          "text": "Blitze ...  Versuche es mit einem Blitzableiter. Oder nein, warte!\nViel besser: ein Thermo-Pendel! Ich hatte einst eines entwickelt, um thermische Energie aus Wolken abzuleiten. Manche nennen dieses Phänomen auch elektrische Ladung. Aber ich bin überzeugt, dass es sich um einen thermischen Prozess handelt!",
+          "next": "clouds1"
+        },
+        "vignette": {
+          "text": "Ich erinnere mich an eine Flüstertüte. Sie wurde ursprünglich entwickelt, um negativen Erscheinungen ihre eigenen Ängste zuzuflüstern. Ein bemerkenswertes Prinzip der akustischen Gegenbeeinflussung! Dunkle Wolken sollten darauf ebenfalls reagieren.",
+          "next": "clouds1"
+        },
+        "gase": {
+          "text": "Du könntest ein Miasma-Glas an die Pumpe anschließen. Ich bin mir ziemlich sicher, dass ich damals einen entsprechenden Abscheider eingebaut hatte. Oder war es ein Kondensator? Nun, das wirst du herausfinden.\nAch, die Technik, wie ausgereift sie schon ist. Eines Tages wird sie uns noch gefährlich werden. Aber nicht diese KI. Die kann nicht mal selbstständig denken.",
+          "next": "clouds1"
         },
         "falsch_item": {
-          "text": "Das hilft mir hier unten nicht wirklich.",
+          "text": "Danke, aber damit kann ich gerade nichts anfangen.",
           "next": null
+        },
+        "brief": {
+          "text": "Ach, bevor ich es vergesse: Ich habe einen Förderantrag verfasst. Die zuständigen Stellen zeigen sich meiner Forschung gegenüber bedauerlicherweise wenig aufgeschlossen. Vielleicht hilft ein persönlicher Brief. Könntest du ihn für mich in den Briefkasten werfen? Ich würde es selbst erledigen, aber ich erwarte noch wichtige Erkenntnisse.",
+          "trade": {
+            "receive": "brief"
+          },
+          "next": "spende"
+        },
+        "spende": {
+          "text": "Hättest du noch etwas zu meiner Finanzierung beizutragen?",
+          "choices": [
+            {
+              "text": "Wenn ich etwas finde, sage ich Bescheid.",
+              "next": "spende1"
+            },
+            {
+              "text": "Leider nicht, darum müssen Sie sich selbst kümmern.",
+              "next": "spende2"
+            },
+            {
+              "text": "Okay... ich geh wieder.",
+              "next": null
+            }
+          ]
+        },
+        "spende1": {
+          "text": "Na immerhin! Die Bereitschaft zur Forschungsförderung ist ein erster Schritt in die richtige Richtung.",
+          "next": "clouds1"
+        },
+        "spende2": {
+          "text": "Wie immer. Selbst ist der Wissenschaftler. Ein bedauerlicher Zustand, aber was soll man machen?",
+          "next": "clouds1"
         }
       }
     }
-  }}],
-"items": {}
+  }  
 }

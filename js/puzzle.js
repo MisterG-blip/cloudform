@@ -310,6 +310,28 @@ class PuzzleSystem {
 // 10 Wolken gefangen → Ätherkolben füllt sich → Akt-1-Ende.
 // ============================================================================
 
+// Vignette am Bildrand: je höher darkness (0 → 0.9), desto dunkler und größer.
+// Wird im Minigame und für die Welt-Dunkelheit in den Szenen (game.js) benutzt.
+function drawDarknessVignette(ctx, darkness) {
+  if (!(darkness > 0)) return;
+  const cx = CANVAS_WIDTH / 2, cy = CANVAS_HEIGHT / 2;
+  const R     = Math.hypot(CANVAS_WIDTH, CANVAS_HEIGHT) / 2;
+  const inner = R * (0.95 - 0.8 * darkness);
+  const vg    = ctx.createRadialGradient(cx, cy, inner, cx, cy, R);
+  vg.addColorStop(0, 'rgba(8,4,20,0)');
+  vg.addColorStop(1, `rgba(8,4,20,${0.05 + 0.85 * darkness})`);
+  ctx.fillStyle = vg;
+  ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+}
+
+// Standard-Texte wenn nach 10 Wolken ein Bauteil fehlt (pro Szene überschreibbar
+// über "failTexts": { "<item-id>": "Zeile 1\nZeile 2" } in der Puzzle-Konfiguration)
+const CLOUD_FAIL_DEFAULTS = {
+  thermodynamisches_pendel: 'Ein Blitz schlägt in die Pumpe ein!\nOhne Pendel gibt es keinen Schutz.',
+  windfluestertute:         'Schlechte Wolken drängen in den Kolben.\nEr läuft schwarz an. Die Tüte fehlt.',
+  miasma_glas:              'Schlechte Luft quillt aus der Pumpe.\nMir wird schwindelig. Das Glas fehlt.'
+};
+
 PuzzleSystem.prototype._initCloudShoot = function() {
   const s = this._state;
 
@@ -331,6 +353,22 @@ PuzzleSystem.prototype._initCloudShoot = function() {
   s.endTimer   = 0;
   s.kolbenFill = 0;                    // 0 → 1 für Ätherkolben-Animation
 
+  // ── Variante Akt 2 (schlechte Wolken, Anbauteile, wachsende Vignette) ─────
+  s.variant       = this.config.variant || null;
+  s.act2          = s.variant === 'act2';
+  s.installed     = new Set(this.config.installed || []);   // verbaute Teile
+  s.hasBrille     = !!this.config.hasBrille;                // Prismabrille im Inventar
+  s.badChance     = s.act2 ? (this.config.badCloudChance ?? 0.35) : 0;
+  // Start mit der Dunkelheit der Welt: jeder frühere Versuch wirkt nach
+  s.darkness      = this.config.startDarkness ?? 0;         // 0 → 0.9 (Vignette)
+  s.startDarkness = s.darkness;
+  s.flash         = 0;                                      // Blitz-Flash 1 → 0
+  s.flashSafe     = false;                                  // true = vom Pendel abgelenkt
+  s.nextLightning = 4000 + Math.random() * 4000;
+  s.result        = null;
+  s.endTitle      = this.config.endTitle    || 'Der Ätherkolben ist gefüllt.';
+  s.endSub        = this.config.endSubtitle ?? 'Ende von Akt I';
+
   // Wolken-Pool spawnen
   for (let i = 0; i < 8; i++) {
     s.clouds.push(this._newCloud(i === 0));
@@ -347,9 +385,42 @@ PuzzleSystem.prototype._newCloud = function(startOnscreen = false) {
     x, y, size,
     speed:     25 + Math.random() * 35,   // px/s, langsam
     alpha:     0.82 + Math.random() * 0.18,
+    bad:       !!(this._state.act2 && Math.random() < this._state.badChance),
     sucked:    false,
     suckAnim:  0                           // 0 → 1
   };
+};
+
+// Nach der letzten Wolke: fehlt ein Bauteil, passiert etwas Schlechtes
+PuzzleSystem.prototype._finishCloudShoot = function() {
+  const s = this._state;
+  if (!s.act2) return;
+  const required = this.config.requiredParts
+    || ['thermodynamisches_pendel', 'windfluestertute', 'miasma_glas'];
+  const missing = required.filter(id => !s.installed.has(id));
+  s.result = { failed: missing.length > 0, missing };
+  if (missing.length > 0) {
+    const texts = { ...CLOUD_FAIL_DEFAULTS, ...(this.config.failTexts || {}) };
+    const lines = String(texts[missing[0]] || 'Etwas ist schiefgegangen.').split('\n');
+    s.endTitle = lines[0];
+    s.endSub   = lines.slice(1).join(' ');
+    s.darkness = Math.min(0.95, s.darkness + 0.1);
+  } else if (this.config.endSubtitle == null) {
+    s.endSub = 'Ende von Akt II';
+  }
+
+  // Ein Teil dieses Versuchs bleibt als Dunkelheit der Welt zurück
+  // (Erinnerungen festhalten → die Welt wird düsterer). Akt 3 setzt sie zurück.
+  const persist = this.config.persistFactor ?? 0.35;
+  s.result.worldDarkness = Math.min(0.9,
+    s.startDarkness + Math.max(0, s.darkness - s.startDarkness) * persist);
+};
+
+PuzzleSystem.prototype._cloudColor = function(c, inLens) {
+  const s = this._state;
+  // Nur mit Prismabrille sieht man, welche Wolken schlecht sind
+  if (s.act2 && c.bad && s.hasBrille) return inLens ? '#4b3b63' : '#6f6385';
+  return inLens ? '#ffffff' : '#aac8e8';
 };
 
 PuzzleSystem.prototype._handleCloudShootInput = function(x, y, holding) {
@@ -378,7 +449,7 @@ PuzzleSystem.prototype._updateCloudShoot = function(deltaTime) {
       if (s.endTimer <= 0) {
         s.phase = 'done';
         this.close();
-        if (this.onSolve) this.onSolve({ caught: s.caught });
+        if (this.onSolve) this.onSolve({ caught: s.caught, ...(s.result || {}) });
       }
     }
     return;
@@ -397,6 +468,35 @@ PuzzleSystem.prototype._updateCloudShoot = function(deltaTime) {
     }
     c.x -= c.speed * (deltaTime / 1000);
     if (c.x < -c.size * 2) Object.assign(c, this._newCloud(false));
+  }
+
+  // ── Akt-2-Effekte ─────────────────────────────────────────────────────────
+  if (s.act2) {
+    const dt = deltaTime / 1000;
+    s.darkness = Math.min(0.9, s.darkness + dt * (this.config.darkPerSecond ?? 0.004));
+    s.flash    = Math.max(0, s.flash - deltaTime / 450);
+
+    // Blitze: mit Pendel nur abgelenkt, ohne Pendel wird es dunkler
+    s.nextLightning -= deltaTime;
+    if (s.nextLightning <= 0) {
+      s.nextLightning = 5000 + Math.random() * 5000;
+      s.flash     = 1;
+      s.flashSafe = s.installed.has('thermodynamisches_pendel');
+      if (!s.flashSafe) s.darkness = Math.min(0.9, s.darkness + 0.06);
+    }
+
+    // Windflüstertüte: schlechte Wolken von der Linse wegschieben
+    if (s.installed.has('windfluestertute')) {
+      for (const c of s.clouds) {
+        if (!c.bad || c.sucked) continue;
+        const dx = c.x - s.lensX, dy = c.y - s.lensY;
+        const d  = Math.hypot(dx, dy) || 1;
+        if (d < s.lensR * 1.4) {
+          c.x += (dx / d) * 140 * dt;
+          c.y  = Math.min(CANVAS_HEIGHT - 40, Math.max(30, c.y + (dy / d) * 140 * dt));
+        }
+      }
+    }
   }
 
   // Gedrückthalten → Wolke einsaugen
@@ -418,13 +518,23 @@ PuzzleSystem.prototype._updateCloudShoot = function(deltaTime) {
       if (Math.hypot(s.holdTarget.x - s.lensX, s.holdTarget.y - s.lensY) < s.lensR * 0.8) {
         s.holdProgress += deltaTime / s.holdDuration;
         if (s.holdProgress >= 1) {
+          const caughtCloud   = s.holdTarget;
           s.holdTarget.sucked = true;
           s.holdTarget        = null;
           s.holdProgress      = 0;
           s.caught++;
+          if (s.act2) {
+            // Jede Wolke macht es düsterer, schlechte mehr (Miasma-Glas dämpft das)
+            const glas = s.installed.has('miasma_glas');
+            const add  = caughtCloud.bad
+              ? (this.config.badCloudDark ?? 0.10) * (glas ? 0.4 : 1)
+              : (this.config.goodCloudDark ?? 0.04);
+            s.darkness = Math.min(0.9, s.darkness + add);
+          }
           if (s.caught >= s.goal) {
             s.phase    = 'ending';
             s.endTimer = 3500;
+            this._finishCloudShoot();
           }
         }
       } else {
@@ -467,7 +577,7 @@ PuzzleSystem.prototype._drawCloudShoot = function(ctx) {
       ctx.translate(c.x, c.y);
       ctx.globalAlpha = c.alpha * 0.25; // außerhalb der Linse: kaum sichtbar
     }
-    this._drawCloudShape(ctx, c.size, '#aac8e8');
+    this._drawCloudShape(ctx, c.size, this._cloudColor(c, false));
     ctx.restore();
   }
 
@@ -498,7 +608,7 @@ PuzzleSystem.prototype._drawCloudShoot = function(ctx) {
       ctx.translate(c.x, c.y);
       ctx.globalAlpha = c.alpha;
     }
-    this._drawCloudShape(ctx, c.size, '#ffffff');
+    this._drawCloudShape(ctx, c.size, this._cloudColor(c, true));
     ctx.restore();
   }
 
@@ -560,6 +670,17 @@ PuzzleSystem.prototype._drawCloudShoot = function(ctx) {
   ctx.arc(lx, ly, lr * 0.13, 0, Math.PI * 2);
   ctx.stroke();
 
+  // ── Akt 2: Blitz-Flash + wachsende Vignette am Rand ───────────────────────
+  if (s.act2) {
+    if (s.flash > 0) {
+      ctx.fillStyle = s.flashSafe
+        ? `rgba(120,180,255,${s.flash * 0.25})`
+        : `rgba(255,255,255,${s.flash * 0.6})`;
+      ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+    }
+    drawDarknessVignette(ctx, s.darkness);
+  }
+
   // ── HUD: Ätherkolben-Füllung ──────────────────────────────────────────────
   const fill    = s.phase === 'ending' ? s.kolbenFill : s.caught / s.goal;
   const kolbenX = CANVAS_WIDTH - 60, kolbenY = 30;
@@ -579,8 +700,9 @@ PuzzleSystem.prototype._drawCloudShoot = function(ctx) {
   if (fill > 0) {
     const fillH = kolbenH * fill;
     const nebel = ctx.createLinearGradient(0, kolbenY + kolbenH - fillH, 0, kolbenY + kolbenH);
-    nebel.addColorStop(0, 'rgba(180,220,255,0.6)');
-    nebel.addColorStop(1, 'rgba(220,240,255,0.9)');
+    const failed = !!s.result?.failed;
+    nebel.addColorStop(0, failed ? 'rgba(70,40,90,0.7)'  : 'rgba(180,220,255,0.6)');
+    nebel.addColorStop(1, failed ? 'rgba(40,20,60,0.95)' : 'rgba(220,240,255,0.9)');
     ctx.fillStyle = nebel;
     ctx.fillRect(kolbenX, kolbenY + kolbenH - fillH, kolbenW, fillH);
   }
@@ -604,6 +726,19 @@ PuzzleSystem.prototype._drawCloudShoot = function(ctx) {
     ctx.fillText('Gedrückt halten zum Einsaugen', CANVAS_WIDTH / 2, CANVAS_HEIGHT - 20);
   }
 
+  if (s.act2 && typeof DEBUG !== 'undefined' && DEBUG) {
+    const mark = id => (s.installed.has(id) ? '✓' : '✗');
+    ctx.save();
+    ctx.font      = '11px monospace';
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    ctx.textAlign = 'left';
+    ctx.fillText(
+      `[DEBUG] Pendel ${mark('thermodynamisches_pendel')}  Tüte ${mark('windfluestertute')}` +
+      `  Glas ${mark('miasma_glas')}  Brille ${s.hasBrille ? '✓' : '✗'}  dunkel ${s.darkness.toFixed(2)} (Welt ${s.startDarkness.toFixed(2)})`,
+      12, CANVAS_HEIGHT - 12);
+    ctx.restore();
+  }
+
   // ── Ending-Overlay ────────────────────────────────────────────────────────
   if (s.phase === 'ending') {
     const t = 1 - (s.endTimer / 3500);
@@ -616,10 +751,10 @@ PuzzleSystem.prototype._drawCloudShoot = function(ctx) {
       ctx.fillStyle   = '#c8e8ff';
       ctx.textAlign   = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('Der Ätherkolben ist gefüllt.', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 - 20);
+      ctx.fillText(s.endTitle, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 - 20);
       ctx.font        = '16px sans-serif';
       ctx.fillStyle   = 'rgba(180,210,255,0.8)';
-      ctx.fillText('Ende von Akt I', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 20);
+      ctx.fillText(s.endSub, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 20);
       ctx.globalAlpha = 1;
     }
   }

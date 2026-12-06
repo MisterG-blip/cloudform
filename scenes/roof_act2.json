@@ -1,5 +1,5 @@
 {
-  "id": "roof_act1",
+  "id": "roof_act2",
   "screens": [{
     "id": "screen_1",
     "layers": [
@@ -62,11 +62,27 @@
           "take": "Sie ist fest verankert. Die bleibt hier.",
           "use":  "Ohne Energie geht hier nichts. Wind Energie haben wir nicht.",
           "useWith": {
+            "windfluestertute": {
+              "dialog": "Die Windflüstertüte sitzt. Sie schiebt schlechte Wolken zur Seite.",
+              "consume": true
+            },
+            "miasma_glas": {
+              "dialog": "Das Miasma-Glas ist angeschlossen. Es fängt schlechte Luft ein.",
+              "consume": true
+            },
+            "thermodynamisches_pendel": {
+              "dialog": "Das Pendel hängt. Es soll Blitze von der Pumpe fernhalten.",
+              "consume": true
+            },
             "phlogiston": {
               "dialog": "Das Phlogiston startet die Pumpe! Los schnell an die Wolkenharpune...",
               "startPuzzle": {
                 "type": "cloud_shoot",
-                "goal": 10
+                "variant": "act2",
+                "goal": 10,
+                "badCloudChance": 0.35,
+                "endSubtitle": "Ende von Akt II",
+                "onFailDialog": "Irgendetwas fehlt noch an der Pumpe.\nDa muss noch etwas angebaut werden."
               }
             }
           }

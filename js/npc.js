@@ -103,7 +103,8 @@ class NpcSystem {
     // Item schenken ohne Tausch
     if (node.giveItem) {
       const itemDef = itemDefs[node.giveItem];
-      if (itemDef && !inventory.has(node.giveItem)) {
+      const used = this.isConsumed ? this.isConsumed(node.giveItem) : false;
+      if (itemDef && !inventory.has(node.giveItem) && !used) {
         inventory.add({ id: node.giveItem, ...itemDef });
       }
     }
@@ -180,6 +181,10 @@ class NpcSystem {
   // -------------------------------------------------------------------------
   _checkCondition(c, inventory) {
     if (!c) return true;
+    if (c.allConditions)       return c.allConditions.every(sub => this._checkCondition(sub, inventory));
+    // "consumed" = Item wurde schon einmal aufgenommen oder benutzt (consumedItems im Game)
+    if (c.itemConsumed)        return this.isConsumed ? this.isConsumed(c.itemConsumed) : false;
+    if (c.itemNotConsumed)     return this.isConsumed ? !this.isConsumed(c.itemNotConsumed) : true;
     if (c.itemInInventory)     return inventory.has(c.itemInInventory);
     if (c.itemNotInInventory)  return !inventory.has(c.itemNotInInventory);
     if (c.allItemsInInventory) return c.allItemsInInventory.every(id => inventory.has(id));

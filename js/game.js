@@ -23,6 +23,8 @@ class Game {
     this.dialog = new DialogSystem();
     this.puzzle = new PuzzleSystem();
     this.npc = new NpcSystem();
+    // NPC-Dialoge dürfen Items nicht erneut schenken, die schon verbraucht wurden
+    this.npc.isConsumed = id => this.consumedItems.has(id);
     this.logbook = new Logbook();
     this.diary   = new Diary();
     this.logbook.diary = this.diary;
@@ -44,7 +46,14 @@ class Game {
     this.setupCanvasScaling(); // 🔥 HIER ist es stabil
         
     this.usedHotspots = new Map();
-    this.consumedItems = new Set();    
+    this.consumedItems = new Set();
+    // Welt-Dunkelheit (0 → 0.9): wächst mit jedem Cloud-Shoot-Versuch in Akt 2,
+    // wird gespeichert und erst in Akt 3 zurückgesetzt (setDarkness)
+    // Wirklich an der Pumpe verbaute Teile (consume: true). consumedItems reicht
+    // dafür nicht: dort landet jedes Item schon beim Aufnehmen.
+    this.installedParts = new Set();
+    this.worldDarkness  = 0;
+    this._shownDarkness = 0;   // weich nachgeführter Anzeigewert
   }
   
   // -------------------------------------------------------------------------
@@ -85,7 +94,7 @@ class Game {
   // -------------------------------------------------------------------------
   setupInput() {
     this.canvas.addEventListener('click', (e) => {
-      if (this.drag.isDragging) return;
+      if (this.drag.isDragging || this.drag.consumeClick()) return;
       const { x, y } = this._toCanvas(e.clientX, e.clientY);
       this.cursor.triggerClick();
       this._handleClick(x, y);
@@ -151,6 +160,8 @@ class Game {
         this.puzzle._handleCloudShootInput(x, y, false);
         return;
       }
+      // Tap gehört noch zu einem Drag (Item aus dem Inventar gezogen) → ignorieren
+      if (this.drag.consumeClick()) return;
       this.tapEffect = { x, y, alpha: 1.0 };
       this._handleClick(x, y);
     }, { passive: false });
@@ -523,8 +534,18 @@ class Game {
     }
 
     // Objekt → komplexe Aktion
+    // giveItem nur einmal: bereits erhaltenes Item (im Inventar oder schon benutzt) nicht erneut geben
+    if (result.giveItem &&
+        (this.inventory.has(result.giveItem) || this.consumedItems.has(result.giveItem))) {
+      this.dialog.show(result.dialogRepeat || 'Da ist nichts mehr.');
+      return;
+    }
     if (result.dialog) this.dialog.show(result.dialog);
     if (result.sound)  this.audio?.playSfx(result.sound);
+    if (typeof result.setDarkness === 'number') {
+      this.worldDarkness = result.setDarkness;
+      this.saveSystem?.save(this);
+    }
     if (result.removeItem) {
       this.inventory.remove(item.id);
       this.logbook.logItem({ label: item.label }, 'used');
@@ -534,14 +555,15 @@ class Game {
     if (result.consume) {
       this.inventory.remove(item.id);
       this.consumedItems.add(item.id);
-      this.logbook.logCustom('🔧', `${item.label} verbaut.`);
+      this.installedParts.add(item.id);
+      this.logbook.logCustom('🔧', result.logText || `${item.label} verbaut.`);
     }
 
     // consumeItem: "id" → ein anderes Item als consumed markieren
     if (result.consumeItem) {
       this.inventory.remove(item.id);
       this.consumedItems.add(result.consumeItem);
-      this.logbook.logCustom('🔧', `${item.label} abgestellt.`);
+      this.logbook.logCustom('🔧', result.logText || `${item.label} abgestellt.`);
     }
     
     if (result.giveItem) {
@@ -567,10 +589,16 @@ class Game {
       }
     }
     if (result.puzzle || result.startPuzzle) {
-      const cfg = result.puzzle || result.startPuzzle;
+      const cfg = this._prepareCloudShootConfig(result.puzzle || result.startPuzzle);
       if (cfg.type === 'cloud_shoot') this.canvas.style.cursor = 'none';
       this.puzzle.start(cfg, (r) => {
         this.canvas.style.cursor = 'default';
+        this._applyWorldDarkness(r);
+        // Akt 2: Bauteil fehlt → Schlechtes ist passiert, Spiel kann neu gestartet werden
+        if (r?.failed) {
+          this.dialog.show(cfg.onFailDialog || 'Irgendetwas fehlt noch an der Pumpe.\nIIch muss noch etwas anbauen.');
+          return;
+        }
         if (cfg.onSolveDialog) this.dialog.show(cfg.onSolveDialog);
         if (cfg.onSolveCutscene) {
           this.cutscene.play(cfg.onSolveCutscene, () => {
@@ -581,6 +609,30 @@ class Game {
         }
       });
     }
+  }
+
+  // -------------------------------------------------------------------------
+  // Cloud-Shoot Akt 2: verbaute Teile (consumedItems) + Prismabrille (Inventar)
+  // in die Puzzle-Konfiguration übernehmen. "installed"/"hasBrille" in der
+  // Konfiguration überschreiben das (nützlich zum Debuggen).
+  // -------------------------------------------------------------------------
+  // Ergebnis eines Cloud-Shoot-Versuchs → Welt dauerhaft dunkler (nie heller)
+  _applyWorldDarkness(r) {
+    if (typeof r?.worldDarkness !== 'number') return;
+    this.worldDarkness = Math.max(this.worldDarkness, r.worldDarkness);
+    this.saveSystem?.save(this);
+  }
+
+  _prepareCloudShootConfig(cfg) {
+    if (!cfg || cfg.variant !== 'act2') return cfg;
+    const parts = cfg.requiredParts
+      || ['thermodynamisches_pendel', 'windfluestertute', 'miasma_glas'];
+    return {
+      ...cfg,
+      startDarkness: cfg.startDarkness ?? this.worldDarkness,
+      installed: cfg.installed ?? parts.filter(id => this.installedParts.has(id)),
+      hasBrille: cfg.hasBrille ?? this.inventory.has('prismabrille')
+    };
   }
 
   // -------------------------------------------------------------------------
@@ -737,6 +789,8 @@ class Game {
     const sceneItems = this.sceneRenderer.sceneData?.items || {};
     this.itemDefs = { ...this.itemDefs, ...sceneItems };
     this.hotspots.itemDefs = this.itemDefs;
+    const sd = this.sceneRenderer.sceneData?.setDarkness;
+    if (typeof sd === 'number') this.worldDarkness = sd;
     this._syncObjects(arriveAt);
     const sceneName = this.sceneRenderer.sceneData?.name || jsonPath;
     this.logbook?.logScene(sceneName);
@@ -820,6 +874,13 @@ class Game {
     if (this.easterEffect) this._drawEasterEffect(ctx);
 
     this.character.draw(ctx);
+
+    // Welt-Vignette: je öfter gespielt, desto dunkler. UI bleibt darüber hell.
+    this._shownDarkness += (this.worldDarkness - this._shownDarkness) * Math.min(1, deltaTime / 800);
+    if (this._shownDarkness > 0.005 && !(this.puzzle.active && this.puzzle.type === 'cloud_shoot')) {
+      drawDarknessVignette(ctx, this._shownDarkness);
+    }
+
     this.inventory.draw(ctx, this.drag);
     this.actionBar.draw(ctx);
     this.dialog.draw(ctx);
@@ -1262,13 +1323,18 @@ class Game {
     const puzzles = {
       'cloud_shoot':     { type: 'cloud_shoot', goal: 10 },
       'cloud_shoot_1':   { type: 'cloud_shoot', goal: 10 },
+      // Debug Akt 2: Pendel + Tüte verbaut, Glas fehlt, Brille an → "Glas fehlt"-Ende
+      'cloud_shoot_2':   { type: 'cloud_shoot', variant: 'act2', goal: 10,
+                           installed: ['thermodynamisches_pendel', 'windfluestertute'],
+                           hasBrille: true },
       'combination_lock':{ type: 'combination_lock', digits: 4, solution: [1,2,3,4], hint: 'Debug' }
     };
-    const cfg = puzzles[puzzleId];
+    const cfg = this._prepareCloudShootConfig(puzzles[puzzleId]);
     if (cfg) {
       if (cfg.type === 'cloud_shoot') this.canvas.style.cursor = 'none';
       this.puzzle.start(cfg, r => {
         this.canvas.style.cursor = 'default';
+        this._applyWorldDarkness(r);
         console.log('Debug puzzle solved:', r);
       });
     }
