@@ -99,7 +99,7 @@
         },
         "actions": {
           "look": "Ein freier Platz auf dem Dach. Genau die richtige Größe für eine Maschine.",
-          "take": null,
+          "take": "Hier ist nur Staub. Hier kann man nichts nehmen, nur abstelle.",
           "use": "Ich sollte die Pumpe einfach hier abstellen.",
           "useWith": {
             "vakuumpumpe": {

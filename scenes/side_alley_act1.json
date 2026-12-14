@@ -291,7 +291,7 @@
           "choices": [
             {
               "text": "Ich bin ..., einige nannten mich auch mal die mächtige ...!",
-              "next": "Label1"
+              "next": "label1"
             },
             {
               "text": "Das geht Sie nichts an!",

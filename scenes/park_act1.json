@@ -87,7 +87,7 @@
         "condition": {"itemNotConsumed": "windfluestertute"},
         "actions": {
           "look": "Das ist Müll, oder?",
-          "take": "Was soll ich damit? Sonlange ich nicht weiß, was das ist, stecke ich es nicht ein.",
+          "take": "Was soll ich damit? So lange ich nicht weiß, was das ist, stecke ich es nicht ein.",
           "use": "Hä? Wie jetzt?"
         }
       },
